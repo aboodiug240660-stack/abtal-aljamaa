@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أبطال الجمع دون حمل | ضمن 9999</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#dff5ff,#eee8ff,#fff4d8);color:#18233d;min-height:100vh;padding:20px}
+.wrap{max-width:850px;margin:auto}.card{background:#fff;border-radius:24px;padding:26px;box-shadow:0 12px 35px #34456b20;margin:18px 0}
+header{text-align:center;padding:18px} h1{font-size:clamp(26px,5vw,40px);color:#4338ca;margin:8px 0} .sub{color:#526078;font-size:17px}
+.pill{display:inline-block;background:#e0e7ff;color:#3730a3;padding:7px 15px;border-radius:30px;font-weight:bold}
+label{display:block;font-weight:bold;margin:12px 0 7px}input{font:inherit;border:2px solid #cbd5e1;border-radius:12px;padding:13px;width:100%;font-size:20px;outline:none}input:focus{border-color:#6366f1}
+button{border:0;border-radius:13px;padding:13px 22px;font:inherit;font-weight:bold;cursor:pointer;background:#4f46e5;color:white}button:hover{filter:brightness(1.06)}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#0f9f79}.muted{background:#64748b}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}
+.progress{height:12px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:15px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#0ea5e9,#4f46e5);transition:width .25s}
+.qnum{color:#64748b;font-weight:bold}.problem{display:flex;justify-content:center;align-items:center;gap:14px;direction:ltr;font-size:clamp(34px,8vw,58px);font-weight:900;margin:22px 0;color:#1e293b}.line{border-top:4px solid #334155;padding-top:10px}
+.answer{max-width:260px;text-align:center;display:block;margin:0 auto;font-size:30px;font-weight:bold;direction:ltr}
+.feedback{text-align:center;min-height:30px;font-weight:bold;margin:12px}.good{color:#059669}.bad{color:#dc2626}
+.score{font-size:clamp(38px,9vw,66px);font-weight:900;color:#4338ca;text-align:center}.result{text-align:center}.small{color:#64748b;font-size:14px;line-height:1.8}
+table{width:100%;border-collapse:collapse;margin-top:15px}td,th{padding:10px;border-bottom:1px solid #e2e8f0;text-align:center}th{color:#4338ca}
+@media(max-width:520px){body{padding:10px}.card{padding:18px}.problem{gap:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="pill">لعبة تعليمية تفاعلية</div>
+  <h1>🏆 أبطال الجمع دون حمل</h1>
+  <div class="sub">اجمع بذكاء… واجمع النقاط!<br>ضمن ٩٩٩٩ دون حمل</div>
+</header>
+
+<section class="card" id="start">
+  <h2>🌟 أهلاً يا بطل!</h2>
+  <p>اكتب اسمك لتبدأ التحدي. أمامك 10 مسائل في الجمع دون حمل.</p>
+  <label for="student">اسم الطالب / الطالبة</label>
+  <input id="student" maxlength="35" placeholder="اكتب اسمك هنا">
+  <p class="small">كل إجابة صحيحة تمنحك 10 نقاط. تأكد من جمع الآحاد والعشرات والمئات والآلاف دون حمل.</p>
+  <button id="startBtn">ابدأ التحدي 🚀</button>
+</section>
+
+<section class="card hidden" id="game">
+  <div class="row"><strong id="hello"></strong><span class="qnum" id="counter"></span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="problem"><span id="a"></span><span>+</span><span id="b"></span></div>
+  <div class="line"></div>
+  <label for="answer" style="text-align:center">اكتب ناتج الجمع</label>
+  <input class="answer" id="answer" inputmode="numeric" autocomplete="off" placeholder="؟">
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <div class="row">
+    <button class="secondary" id="checkBtn">تحقق من الإجابة</button>
+    <button class="muted hidden" id="nextBtn">السؤال التالي ←</button>
+  </div>
+</section>
+
+<section class="card hidden result" id="result">
+  <div class="pill">🎉 انتهى التحدي</div>
+  <h2 id="resultName"></h2>
+  <div class="score" id="score"></div>
+  <h3 id="message"></h3>
+  <p id="details"></p>
+  <table><thead><tr><th>عدد الأسئلة</th><th>الإجابات الصحيحة</th><th>النتيجة</th></tr></thead>
+  <tbody><tr><td>10</td><td id="correct"></td><td id="percent"></td></tr></tbody></table>
+  <button id="againBtn">العب مرة أخرى 🔄</button>
+  <button class="muted" onclick="window.print()">طباعة النتيجة 🖨️</button>
+  <p class="small">مدرسة بسمة أمل | إعداد: المعلم عبد الرؤوف السيقلي</p>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let name='', questions=[], index=0, score=0, locked=false;
+
+function digit(){return Math.floor(Math.random()*10)}
+function makePair(){
+  // كل خانة من العددين مجموعها لا يتجاوز 9، لذلك لا يحدث حمل.
+  let x=[],y=[];
+  for(let i=0;i<4;i++){let d=digit(), e=Math.floor(Math.random()*(10-d));x.push(d);y.push(e)}
+  let a=Number(x.reverse().join('')), b=Number(y.reverse().join(''));
+  if(a+b>9999) return makePair();
+  return {a,b,sum:a+b};
+}
+function start(){
+ name=$('student').value.trim();
+ if(!name){$('student').focus();$('feedback').textContent='اكتب اسمك أولاً لتبدأ.';return}
+ questions=Array.from({length:10},makePair);index=0;score=0;
+ $('start').classList.add('hidden');$('result').classList.add('hidden');$('game').classList.remove('hidden');
+ $('hello').textContent='بالتوفيق يا '+name+' 🌟';showQuestion();
+}
+function showQuestion(){
+ locked=false;let q=questions[index];
+ $('a').textContent=q.a.toLocaleString('en-US');$('b').textContent=q.b.toLocaleString('en-US');
+ $('counter').textContent=`السؤال ${index+1} من 10`;
+ $('bar').style.width=(index*10)+'%';$('answer').value='';$('answer').disabled=false;
+ $('feedback').textContent='';$('feedback').className='feedback';
+ $('checkBtn').classList.remove('hidden');$('checkBtn').disabled=false;$('nextBtn').classList.add('hidden');
+ $('answer').focus();
+}
+function check(){
+ if(locked)return;
+ const raw=$('answer').value.trim();
+ if(raw===''){ $('feedback').textContent='اكتب الناتج أولاً.';$('feedback').className='feedback bad';return}
+ if(!/^\d+$/.test(raw)){ $('feedback').textContent='اكتب أرقاماً فقط.';$('feedback').className='feedback bad';return}
+ locked=true;$('answer').disabled=true;$('checkBtn').disabled=true;
+ if(Number(raw)===questions[index].sum){score+=10;$('feedback').textContent='إجابة صحيحة! أحسنت يا بطل ⭐';$('feedback').className='feedback good'}
+ else{$('feedback').textContent='ليست الإجابة الصحيحة. الناتج هو '+questions[index].sum.toLocaleString('en-US');$('feedback').className='feedback bad'}
+ $('bar').style.width=((index+1)*10)+'%';
+ $('checkBtn').classList.add('hidden');$('nextBtn').classList.remove('hidden');
+ $('nextBtn').textContent=index===9?'عرض النتيجة 🏆':'السؤال التالي ←';
+}
+function next(){index++;if(index<10)showResultOrQuestion();else finish()}
+function showResultOrQuestion(){showQuestion()}
+function finish(){
+ $('game').classList.add('hidden');$('result').classList.remove('hidden');
+ const correct=score/10,pct=score;
+ $('resultName').textContent='أحسنت يا '+name+'!';
+ $('score').textContent=score+' / 100';
+ $('correct').textContent=correct+' من 10';$('percent').textContent=pct+'%';
+ $('message').textContent=score===100?'ممتاز! أنت بطل الجمع دون حمل 🥇':score>=70?'رائع! واصل التميز 👏':score>=50?'عمل جيد، ومع التدريب ستصبح أفضل 💪':'لا تستسلم، حاول مرة أخرى وستنجح 🌱';
+ $('details').textContent='لقد أكملت جميع الأسئلة بنجاح. كل محاولة تقرّبك من التفوق!';
+}
+$('startBtn').addEventListener('click',start);
+$('checkBtn').addEventListener('click',check);
+$('nextBtn').addEventListener('click',next);
+$('againBtn').addEventListener('click',()=>{$('result').classList.add('hidden');$('start').classList.remove('hidden');$('student').value=name;$('student').focus()});
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter'){if(!locked)check();else next()}});
+</script>
+</body>
+</html>
